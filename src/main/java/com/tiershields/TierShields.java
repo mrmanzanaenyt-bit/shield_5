@@ -6,6 +6,9 @@ import java.util.function.UnaryOperator;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,6 +18,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -44,6 +48,12 @@ public class TierShields implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // El bloqueo se agrega cuando los registros ya estan cargados (necesita los tipos de dano).
+        DefaultItemComponentEvents.MODIFY.register(context ->
+                context.modify(
+                        List.of(STONE_SHIELD, COPPER_SHIELD, DIAMOND_SHIELD, NETHERITE_SHIELD),
+                        (builder, lookup, item) -> builder.set(DataComponents.BLOCKS_ATTACKS, vanillaShieldBlocking(lookup))));
+
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> {
             output.accept(STONE_SHIELD);
             output.accept(COPPER_SHIELD);
@@ -55,19 +65,20 @@ public class TierShields implements ModInitializer {
     private static Item register(String name, int durability, UnaryOperator<Item.Properties> extra) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MOD_ID, name));
         Item.Properties props = new Item.Properties().setId(key).durability(durability);
-        props.component(DataComponents.BLOCKS_ATTACKS, vanillaShieldBlocking());
         props = extra.apply(props);
         return Registry.register(BuiltInRegistries.ITEM, key, new Item(props));
     }
 
-    /** Mismos valores que el escudo vanilla, construidos a mano (Items.SHIELD aun no esta listo al arrancar). */
-    private static BlocksAttacks vanillaShieldBlocking() {
+    /** Mismos valores que el escudo vanilla. */
+    private static BlocksAttacks vanillaShieldBlocking(HolderLookup.Provider lookup) {
+        HolderSet<DamageType> bypassesShield =
+                lookup.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypeTags.BYPASSES_SHIELD);
         return new BlocksAttacks(
-                0.25F,
-                1.0F,
+                0.25F,   // segundos de delay antes de que el bloqueo funcione
+                1.0F,    // escala del cooldown cuando un hacha lo desactiva
                 List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)),
                 new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
-                Optional.of(DamageTypeTags.BYPASSES_SHIELD),
+                Optional.of(bypassesShield),
                 Optional.of(SoundEvents.SHIELD_BLOCK),
                 Optional.of(SoundEvents.SHIELD_BREAK));
     }
