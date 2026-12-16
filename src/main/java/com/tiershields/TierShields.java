@@ -21,12 +21,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BlocksAttacks;
 
 /**
- * Cuatro escudos nuevos. El comportamiento de bloqueo (angulo, delay, sonidos,
- * dano al item) replica el del escudo vanilla.
- *
- * Referencia de durabilidad: el escudo vanilla (336) hace de "escudo de hierro",
- * porque se fabrica con un lingote de hierro y es lo mas cercano que hay.
- *   piedra     = 1/3  de hierro  (112)  -> menos que cobre
+ * Referencia de durabilidad: el escudo vanilla (336) hace de "escudo de hierro".
+ *   piedra     = 1/3  de hierro  (112)
  *   cobre      = 1/2  de hierro  (168)
  *   hierro     =       base      (336)
  *   diamante   = 1.5x hierro     (504)
@@ -36,10 +32,10 @@ public class TierShields implements ModInitializer {
     public static final String MOD_ID = "tiershields";
 
     public static final int IRON_REFERENCE = 336;
-    public static final int STONE_DURABILITY     = IRON_REFERENCE / 3;                 // 112
-    public static final int COPPER_DURABILITY    = IRON_REFERENCE / 2;                 // 168
-    public static final int DIAMOND_DURABILITY   = IRON_REFERENCE + IRON_REFERENCE / 2; // 504
-    public static final int NETHERITE_DURABILITY = DIAMOND_DURABILITY * 2;             // 1008
+    public static final int STONE_DURABILITY     = IRON_REFERENCE / 3;
+    public static final int COPPER_DURABILITY    = IRON_REFERENCE / 2;
+    public static final int DIAMOND_DURABILITY   = IRON_REFERENCE + IRON_REFERENCE / 2;
+    public static final int NETHERITE_DURABILITY = DIAMOND_DURABILITY * 2;
 
     public static final Item STONE_SHIELD     = register("stone_shield",     STONE_DURABILITY,     p -> p.repairable(ItemTags.STONE_TOOL_MATERIALS));
     public static final Item COPPER_SHIELD    = register("copper_shield",    COPPER_DURABILITY,    p -> p.repairable(Items.COPPER_INGOT));
@@ -64,15 +60,11 @@ public class TierShields implements ModInitializer {
         return Registry.register(BuiltInRegistries.ITEM, key, new Item(props));
     }
 
-    /**
-     * Mismos valores que el escudo vanilla. Se construyen a mano porque los
-     * componentes de Items.SHIELD aun no estan "bound" cuando el mod arranca
-     * (de ahi el crash "Components not bound yet").
-     */
+    /** Mismos valores que el escudo vanilla, construidos a mano (Items.SHIELD aun no esta listo al arrancar). */
     private static BlocksAttacks vanillaShieldBlocking() {
         return new BlocksAttacks(
-                0.25F,   // segundos de delay antes de que el bloqueo funcione
-                1.0F,    // escala del cooldown cuando un hacha lo desactiva
+                0.25F,
+                1.0F,
                 List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)),
                 new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
                 Optional.of(DamageTypeTags.BYPASSES_SHIELD),
