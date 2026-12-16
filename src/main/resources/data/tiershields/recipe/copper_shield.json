@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WoW",
+    "WWW",
+    " W "
+  ],
+  "key": {
+    "W": "#minecraft:planks",
+    "o": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "tiershields:copper_shield"
+  }
+}

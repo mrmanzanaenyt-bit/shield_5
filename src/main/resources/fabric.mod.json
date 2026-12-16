@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "tiershields",
+  "version": "1.0.0",
+  "name": "Tier Shields",
+  "description": "Escudos de piedra, cobre, diamante y netherita con modelos 3D propios y compatibles con Actions & Beyond.",
+  "authors": [
+    "Tu"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.tiershields.TierShields"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "recommends": {
+    "ans": ">=1.13"
+  }
+}
