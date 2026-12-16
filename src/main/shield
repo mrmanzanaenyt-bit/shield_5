@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "tiershields:stone_shield",
+    "tiershields:copper_shield",
+    "tiershields:diamond_shield",
+    "tiershields:netherite_shield"
+  ]
+}
